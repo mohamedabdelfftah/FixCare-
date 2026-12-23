@@ -3,26 +3,269 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Refixer — مركز الأدوات والمشاريع</title>
+  <title>Refixer</title>
   <style>
-    body { font-family: Tahoma, Arial, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 24px; line-height: 1.7; }
-    .card { max-width: 680px; margin: 0 auto; background: #1e293b; border: 1px solid #334155; border-radius: 14px; padding: 24px; }
-    h1 { margin-top: 0; color: #38bdf8; }
-    .badge { display: inline-block; background: #065f46; color: #a7f3d0; padding: 4px 12px; border-radius: 999px; font-size: 13px; margin-bottom: 14px; }
-    .app-box { background: #0f172a; border-radius: 10px; padding: 14px 16px; margin: 12px 0; border-right: 4px solid #38bdf8; }
-    .btn { display: inline-block; margin-top: 14px; background: #22c55e; color: #052e16; font-weight: bold; text-decoration: none; padding: 10px 18px; border-radius: 8px; }
+    :root {
+      --bg: #0b1220;
+      --card: #131c2e;
+      --muted: #94a3b8;
+      --text: #f8fafc;
+      --accent: #38bdf8;
+      --accent-2: #22c55e;
+      --border: #24324a;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Tahoma, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+    }
+    .app {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .header h1 {
+      margin: 0;
+      font-size: 22px;
+      color: var(--accent);
+    }
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .tab-btn {
+      padding: 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #06101c;
+      border-color: var(--accent);
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      display: none;
+    }
+    .card.active { display: block; }
+    label {
+      display: block;
+      margin-top: 10px;
+      margin-bottom: 5px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    input, textarea, select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #0b1220;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
+    }
+    textarea { min-height: 120px; resize: vertical; }
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    button.action {
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: none;
+      background: var(--accent-2);
+      color: #052010;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    button.secondary {
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text);
+      cursor: pointer;
+    }
+    button.danger {
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--danger);
+      background: transparent;
+      color: #fca5a5;
+      cursor: pointer;
+    }
+    .status {
+      margin-top: 10px;
+      font-size: 13px;
+      color: #86efac;
+      min-height: 18px;
+    }
+    .preview-box {
+      margin-top: 14px;
+      padding: 12px;
+      border-radius: 10px;
+      background: #0b1220;
+      border: 1px dashed var(--border);
+      white-space: pre-wrap;
+      line-height: 1.7;
+    }
   </style>
 </head>
 <body>
-  <div class="card">
-    <span class="badge">متاح مجاناً عبر GitHub</span>
-    <h1>Refixer</h1>
-    <p>أداة مساعدة لتطبيقات وأجهزة أندرويد تهدف إلى تسهيل حل المشكلات الشائعة وتحسين تجربة الاستخدام.</p>
-    <div class="app-box">
-      <strong>ترتيباتي و BioMotion</strong>
-      <div>مشاريع وأدوات قيد التطوير والإتاحة المفتوحة على الحساب لتجنب قيود الاستضافة المدفوعة.</div>
+  <div class="app">
+    <div class="header">
+      <h1>Refixer</h1>
+      <span style="color: var(--muted); font-size: 13px;">نسخة ويب مستقلة</span>
     </div>
-    <a class="btn" href="https://github.com/mohamedabdelffttah/Refixer/releases" target="_blank">صفحة الإصدارات والتحميل</a>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="emergency">بطاقة الطوارئ</button>
+      <button class="tab-btn" data-tab="formatter">منسّق النصوص</button>
+    </div>
+
+    <section id="emergency" class="card active">
+      <label for="emName">الاسم الكامل</label>
+      <input id="emName" placeholder="مثال: محمد عبد الفتاح" />
+
+      <label for="emBlood">فصيلة الدم</label>
+      <input id="emBlood" placeholder="مثال: O+" />
+
+      <label for="emPhone">رقم طوارئ قريب</label>
+      <input id="emPhone" placeholder="مثال: 010..." />
+
+      <label for="emNotes">ملاحظات طبية أو حساسية</label>
+      <textarea id="emNotes" placeholder="أي أدوية أو تنبيهات مهمة..."></textarea>
+
+      <div class="row">
+        <button class="action" id="saveEmergency">حفظ البطاقة</button>
+        <button class="danger" id="clearEmergency">مسح البيانات</button>
+      </div>
+      <div class="status" id="emStatus"></div>
+    </section>
+
+    <section id="formatter" class="card">
+      <label for="rawText">النص الخام</label>
+      <textarea id="rawText" placeholder="اكتب أو الصق النص هنا..."></textarea>
+
+      <label for="fmtMode">نوع التنسيق</label>
+      <select id="fmtMode">
+        <option value="clean">تنظيف المسافات والأسطر الفارغة</option>
+        <option value="bullets">تحويل كل سطر إلى نقطة (•)</option>
+        <option value="single">دمج النص في سطر واحد</option>
+      </select>
+
+      <div class="row">
+        <button class="action" id="runFormat">تنسيق النص</button>
+        <button class="secondary" id="copyFormatted">نسخ النتيجة</button>
+      </div>
+      <div class="preview-box" id="fmtOutput">النتيجة ستظهر هنا...</div>
+      <div class="status" id="fmtStatus"></div>
+    </section>
   </div>
+
+  <script>
+    const STORAGE_KEY = "refixer_emergency_card_v1";
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".card").forEach((c) => c.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    const fields = {
+      name: document.getElementById("emName"),
+      blood: document.getElementById("emBlood"),
+      phone: document.getElementById("emPhone"),
+      notes: document.getElementById("emNotes")
+    };
+    const emStatus = document.getElementById("emStatus");
+
+    function loadEmergency() {
+      try {
+        const data = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+        fields.name.value = data.name || "";
+        fields.blood.value = data.blood || "";
+        fields.phone.value = data.phone || "";
+        fields.notes.value = data.notes || "";
+      } catch (_) {}
+    }
+
+    document.getElementById("saveEmergency").addEventListener("click", () => {
+      const payload = {
+        name: fields.name.value.trim(),
+        blood: fields.blood.value.trim(),
+        phone: fields.phone.value.trim(),
+        notes: fields.notes.value.trim()
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+      emStatus.textContent = "تم حفظ بطاقة الطوارئ على جهازك.";
+    });
+
+    document.getElementById("clearEmergency").addEventListener("click", () => {
+      localStorage.removeItem(STORAGE_KEY);
+      Object.values(fields).forEach((el) => (el.value = ""));
+      emStatus.textContent = "تم مسح بيانات البطاقة.";
+    });
+
+    const rawText = document.getElementById("rawText");
+    const fmtMode = document.getElementById("fmtMode");
+    const fmtOutput = document.getElementById("fmtOutput");
+    const fmtStatus = document.getElementById("fmtStatus");
+
+    document.getElementById("runFormat").addEventListener("click", () => {
+      const text = rawText.value || "";
+      let result = text;
+      if (fmtMode.value === "clean") {
+        result = text.replace(/[ \t]+/g, " ").replace(/\n{3,}/g, "\n\n").trim();
+      } else if (fmtMode.value === "bullets") {
+        result = text
+          .split(/\r?\n/)
+          .map((line) => line.trim())
+          .filter(Boolean)
+          .map((line) => "• " + line)
+          .join("\n");
+      } else if (fmtMode.value === "single") {
+        result = text.replace(/\s+/g, " ").trim();
+      }
+      fmtOutput.textContent = result || "لا يوجد نص لتنسيقه.";
+      fmtStatus.textContent = "";
+    });
+
+    document.getElementById("copyFormatted").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(fmtOutput.textContent);
+        fmtStatus.textContent = "تم نسخ النتيجة.";
+      } catch (_) {
+        fmtStatus.textContent = "تعذر النسخ التلقائي؛ انسخ النص يدوياً.";
+      }
+    });
+
+    loadEmergency();
+  </script>
 </body>
 </html>
