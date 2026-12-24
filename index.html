@@ -269,6 +269,8 @@
     });
 
     loadEmergency();
+    const chatBox=document.getElementById("chatBox"),aiInput=document.getElementById("aiInput"),aiSend=document.getElementById("aiSend");function addMsg(t,w){const d=document.createElement("div");d.className="msg "+w;d.textContent=t;chatBox.appendChild(d);chatBox.scrollTop=chatBox.scrollHeight}function replyEgypt(q){const t=q.trim();return!t?"اكتب سؤالك الأول يا بطل.":t.includes("نزيف")||t.includes("جرح")?"اضغط على الجرح بقطعة شاش نظيفة لمدة 5-10 دقايق، ولو النزيف ما وقفش أو عميق لازم طوارئ فوراً.":t.includes("حرق")?"برّد الحرق بمية جارية فاترة لمدة 10-20 دقيقة، وما تحطش معجون أو زيت، وغطيه بشاش معقم.":t.includes("إغماء")||t.includes("دوخة")?"نيم الشخص على ضهره وارفع رجليه شوية لو مفيش إصابة في الرقبة، وفك أي هدوم ضيقة، ولو ما فاقش اطلب الإسعاف.":"فهمتك. لو دي حالة طبية أو طوارئ، خليك هادي واطلب الإسعاف فوراً لو في خطر؛ وقولي الأعراض بالظبط."}addMsg("أهلاً بيك في Refixer. اسألني بالعامية عن أي إرشاد سريع أو طوارئ.","bot");aiSend.addEventListener("click",()=>{const q=aiInput.value;if(!q.trim())return;addMsg(q,"user");aiInput.value="";setTimeout(()=>addMsg(replyEgypt(q),"bot"),250)});aiInput.addEventListener("keydown",e=>{if(e.key==="Enter")aiSend.click()});
+
   </script>
   <script>if ('serviceWorker' in navigator) { window.addEventListener('load', () => { navigator.serviceWorker.register('./service-worker.js').catch(() => {}); }); }</script>
   
