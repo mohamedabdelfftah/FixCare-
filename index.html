@@ -4,9 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Refixer</title>
-  <link rel="manifest" href="./manifest.json">
-<meta name="theme-color" content="#0f172a">
-  
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#0f172a" />
   <style>
     :root {
       --bg: #0b1220;
@@ -26,10 +25,7 @@
       color: var(--text);
       padding: 16px;
     }
-    .app {
-      max-width: 720px;
-      margin: 0 auto;
-    }
+    .app { max-width: 720px; margin: 0 auto; }
     .header {
       display: flex;
       justify-content: space-between;
@@ -37,11 +33,7 @@
       gap: 12px;
       margin-bottom: 14px;
     }
-    .header h1 {
-      margin: 0;
-      font-size: 22px;
-      color: var(--accent);
-    }
+    .header h1 { margin: 0; font-size: 22px; color: var(--accent); }
     .tabs {
       display: grid;
       grid-template-columns: 1fr 1fr 1fr;
@@ -146,11 +138,12 @@
     <div class="tabs">
       <button class="tab-btn active" data-tab="emergency">بطاقة الطوارئ</button>
       <button class="tab-btn" data-tab="formatter">منسّق النصوص</button>
+      <button class="tab-btn" data-tab="assistant">المساعد</button>
     </div>
 
     <section id="emergency" class="card active">
       <label for="emName">الاسم الكامل</label>
-      <input id="emName" placeholder="مثال: محمد عبد الفتاح" />
+      <input id="emName" placeholder="مثال: الاسم الكامل" />
 
       <label for="emBlood">فصيلة الدم</label>
       <input id="emBlood" placeholder="مثال: O+" />
@@ -175,7 +168,7 @@
       <label for="fmtMode">نوع التنسيق</label>
       <select id="fmtMode">
         <option value="clean">تنظيف المسافات والأسطر الفارغة</option>
-        <option value="bullets">تحويل كل سطر إلى نقطة (•)</option>
+        <option value="bullets">(•) تحويل كل سطر إلى نقطة</option>
         <option value="single">دمج النص في سطر واحد</option>
       </select>
 
@@ -185,6 +178,15 @@
       </div>
       <div class="preview-box" id="fmtOutput">النتيجة ستظهر هنا...</div>
       <div class="status" id="fmtStatus"></div>
+    </section>
+
+    <section id="assistant" class="card">
+      <div id="chatBox" class="preview-box" style="min-height:180px;">أهلاً بك في مساعد Refixer، اكتب سؤالك بالعامية.</div>
+      <label for="aiInput">رسالتك</label>
+      <textarea id="aiInput" placeholder="مثال: عندي جرح أو حرق..."></textarea>
+      <div class="row">
+        <button class="action" id="aiSend" type="button">إرسال</button>
+      </div>
     </section>
   </div>
 
@@ -269,10 +271,26 @@
     });
 
     loadEmergency();
-    const chatBox=document.getElementById("chatBox"),aiInput=document.getElementById("aiInput"),aiSend=document.getElementById("aiSend");function addMsg(t,w){const d=document.createElement("div");d.className="msg "+w;d.textContent=t;chatBox.appendChild(d);chatBox.scrollTop=chatBox.scrollHeight}function replyEgypt(q){const t=q.trim();return!t?"اكتب سؤالك الأول يا بطل.":t.includes("نزيف")||t.includes("جرح")?"اضغط على الجرح بقطعة شاش نظيفة لمدة 5-10 دقايق، ولو النزيف ما وقفش أو عميق لازم طوارئ فوراً.":t.includes("حرق")?"برّد الحرق بمية جارية فاترة لمدة 10-20 دقيقة، وما تحطش معجون أو زيت، وغطيه بشاش معقم.":t.includes("إغماء")||t.includes("دوخة")?"نيم الشخص على ضهره وارفع رجليه شوية لو مفيش إصابة في الرقبة، وفك أي هدوم ضيقة، ولو ما فاقش اطلب الإسعاف.":"فهمتك. لو دي حالة طبية أو طوارئ، خليك هادي واطلب الإسعاف فوراً لو في خطر؛ وقولي الأعراض بالظبط."}addMsg("أهلاً بيك في Refixer. اسألني بالعامية عن أي إرشاد سريع أو طوارئ.","bot");aiSend.addEventListener("click",()=>{const q=aiInput.value;if(!q.trim())return;addMsg(q,"user");aiInput.value="";setTimeout(()=>addMsg(replyEgypt(q),"bot"),250)});aiInput.addEventListener("keydown",e=>{if(e.key==="Enter")aiSend.click()});
 
+    const chatBox = document.getElementById("chatBox");
+    const aiInput = document.getElementById("aiInput");
+    const aiSend = document.getElementById("aiSend");
+
+    if (chatBox && aiInput && aiSend) {
+      aiSend.addEventListener("click", () => {
+        const msg = (aiInput.value || "").trim();
+        if (!msg) return;
+        chatBox.textContent += "\nأنت: " + msg + "\nالمساعد: تم استلام سؤالك، لو حالة طارئة اتصل بالإسعاف فوراً.";
+        aiInput.value = "";
+      });
+    }
   </script>
-  <script>if ('serviceWorker' in navigator) { window.addEventListener('load', () => { navigator.serviceWorker.register('./service-worker.js').catch(() => {}); }); }</script>
-  
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./service-worker.js").catch(() => {});
+      });
+    }
+  </script>
 </body>
 </html>
