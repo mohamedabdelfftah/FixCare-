@@ -193,16 +193,17 @@
   <script>
     const STORAGE_KEY = "refixer_emergency_card_v1";
 
-    document.querySelectorAll(".tab-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
-        document.querySelectorAll(".card").forEach((c) => c.classList.remove("active"));
-        btn.classList.add("active");
-        document.getElementById(btn.dataset.tab).classList.add("active");
-      });
-    });
-
-    const fields = {
+document.querySelectorAll(".tab-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const targetId = btn.getAttribute("data-tab");
+    document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+    document.querySelectorAll(".card").forEach((c) => c.classList.remove("active"));
+    btn.classList.add("active");
+    const targetCard = document.getElementById(targetId);
+    if (targetCard) targetCard.classList.add("active");
+  });
+});
+  const fields = {
       name: document.getElementById("emName"),
       blood: document.getElementById("emBlood"),
       phone: document.getElementById("emPhone"),
