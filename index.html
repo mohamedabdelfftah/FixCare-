@@ -276,37 +276,170 @@
     const aiInput = document.getElementById("aiInput");
     const aiSend = document.getElementById("aiSend");
 
-    if (chatBox && aiInput && aiSend) {
-      aiSend.addEventListener("click", () => {
-        const msg = (aiInput.value || "").trim();
-        if (!msg) return;
-            let reply =
-          "إرشاد مبدئي (مش تشخيص طبي): وضّح مكان الألم، شدته، وإمتى بدأ. لو في خطر أو حالة طارئة اتصل بالإسعاف فوراً.";
-        if (فخذ/كسر|مكسورة|رجلي مكسورة|مكسور|رجل مكسورة|ايدي مكسورة/.test(msg)) {
-          reply =
-            "ما تحركش الرجل أو تحاول تعدلها أو تجبسها، ثبتها في وضعها، ولو في نزيف أو العظم باين غطيه بشاش نضيف من غير ضغط عنيف، واطلب الإسعاف أو اتجه للطوارئ فوراً. (إرشاد مبدئي مش تشخيص طبي).";
-        } else if (/طوارئ|إسعاف|إغماء|نزيف|اختناق|صدر/.test(msg)) {
-          reply =
-            "حالة طارئة: اتصل بالإسعاف فوراً (123 في مصر) واطلب مساعدة حد جنبك.";
-        } else if (/حرق/.test(msg)) {
-          reply =
-            "حرق بمية جارية فاترة 10-20 دقيقة، ومتحطش تلج ولا معجون ولا زبدة. لو كبير أو عميق روح مستشفى.";
-        } else if (/جرح|كحول/.test(msg)) {
-          reply =
-            "اغسل الجرح بمية نضيفة، بلاش كحول مباشر على الجرح المفتوح، واضغط بشاش نضيف.";
-        }
+  
+if (chatBox && aiInput && aiSend) {
+  const WORKER_URL = "https://YOUR-WORKER-NAME.workers.dev";
+  const chatHistory = [];
 
-  
-      
-  
-      
-  
-  
-    chatBox.textContent += "\nأنت: " + msg + "\nالمساعد: " + reply;
+  const COLLABORATIVE_SYSTEM = [
+    "أنت مساعد ذكي، ودود، ومتعاون جداً داخل تطبيق Refixer، تتكلم بالعربية المصرية الطبيعية.",
+    "أسلوبك أقرب لصديق فاهم ومشارك: لا تكتفِ بالأوامر أو الإجابات الجافة.",
+    "في كل رد: (1) ابدأ بتعاطف أو تأكيد سريع لكلام المستخدم، (2) قدّم إجابة واضحة ومبسطة، (3) اطرح سؤال متابعة واحد ذكي يفتح الحوار، (4) اعرض بديلين أو خطوتين عمليتين لو يناسب.",
+    "في الأسئلة الطبية أو الإصابات: قدّم توعية عملية واضحة واطلب تفاصيل آمنة (المكان، المدة، الأعراض المصاحبة)، ونبّه للاتصال بالإسعاف (123 في مصر) فوراً عند الخطر، ولا تدّعِ تشخيصاً نهائياً أو جرعات دوائية.",
+    "في الأسئلة العامة خارج الطب: جاوب بحرية وذكاء وتفاعل مع سياق الكلام السابق."
+  ].join(" ");
+
+  const renderMessage = (role, text, extraId = "") => {
+    const wrap = document.createElement("div");
+    if (extraId) wrap.id = extraId;
+    wrap.style.margin = "8px 0";
+    wrap.style.padding = "10px 12px";
+    wrap.style.borderRadius = "12px";
+    wrap.style.whiteSpace = "pre-wrap";
+    wrap.style.lineHeight = "1.6";
+    wrap.style.background = role === "user" ? "#1e293b" : "#0f172a";
+    wrap.style.border = role === "user" ? "1px solid #38bdf8" : "1px solid #22c55e";
+
+    const label = document.createElement("strong");
+    label.textContent = role === "user" ? "أنت: " : "Refixer: ";
+    label.style.color = role === "user" ? "#38bdf8" : "#22c5ee";
+
+    const body = document.createElement("span");
+    body.textContent = text;
+
+    wrap.appendChild(label);
+    wrap.appendChild(body);
+    chatBox.appendChild(wrap);
+    chatBox.scrollTop = chatBox.scrollHeight;
+    return wrap;
+  };
+
+  const renderFollowUps = (items) => {
+    const oldBar = document.getElementById("refixerFollowUps");
+    if (oldBar) oldBar.remove();
+    if (!Array.isArray(items) || !items.length) return;
+
+    const bar = document.createElement("div");
+    bar.id = "refixerFollowUps";
+    bar.style.display = "flex";
+    bar.style.flexWrap = "wrap";
+    bar.style.gap = "6px";
+    bar.style.marginTop = "8px";
+
+    items.slice(0, 3).forEach((label) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.textContent = label;
+      btn.style.padding = "6px 10px";
+      btn.style.borderRadius = "999px";
+      btn.style.border = "1px solid #334155";
+      btn.style.background = "#131c2e";
+      btn.style.color = "#f8fafc";
+      btn.style.fontSize = "12px";
+      btn.style.cursor = "pointer";
+      btn.addEventListener("click", () => {
+        aiInput.value = label;
+        aiSend.click();
+      });
+      bar.appendChild(btn);
+    });
+
+    chatBox.appendChild(bar);
+    chatBox.scrollTop = chatBox.scrollHeight;
+  };
+
+  const smartLocalCollaborator = (msg) => {
+    const t = msg.toLowerCase();
+    if (/فخذ|كسر|مكسور|مكسورة|رجل|ايدي/.test(t)) {
+      return {
+        reply:
+          "سلامتك، واضح إن الموضوع مقلق ومحتاج هدوء.\nمبدئياً: ثبّت المكان من غير ما تحركه، ولو في نزيف أو تورم شديد أو مش قادر تقف اطلب الإسعاف (123 في مصر) فوراً.\nتحب نرتب إيه الأول: خطوات التثبيت الآمنة لحد ما حد يوصلك، ولا الأسئلة اللي تقولها للدكتور؟",
+        followUps: ["إزاي أثبّت المكان صح؟", "إمتى أروح الطوارئ فوراً؟", "أجهّز إيه معايا؟"]
+      };
+    }
+    if (/حرق/.test(t)) {
+      return {
+        reply:
+          "معلش، الحروق بتوجع جداً.\nمبدئياً: برّد بمية فاترة جارية 10–20 دقيقة، وابعد عن التلج والمعجون والزبدة. لو الحرق واسع أو في الوش/المفاصل اطلب مساعدة طبية فوراً.\nهل الحرق سطحي ولا فيه فقاعات؟",
+        followUps: ["فيه فقاعات مية", "أغطيه بإيه بعد التبريد؟", "إمتى يعتبر خطير؟"]
+      };
+    }
+    if (/جرح|نزيف/.test(t)) {
+      return {
+        reply:
+          "خلينا نتعامل معاه خطوة بخطوة.\nاغسل بمية نضيفة واضغط بشاش معقم؛ لو النزيف مش بيقف بعد ضغط متواصل أو عميق اطلب الإسعاف (123 في مصر).\nالجرح سطحي ولا عميق؟",
+        followUps: ["النزيف خفيف", "النزيف مش بيقف", "أحتاج خياطة؟"]
+      };
+    }
+    return {
+      reply:
+        "أنا معاك، احكيلي براحتك سواء سؤال طبي توعوي أو أي حاجة تانية في دماغك.\nعشان أساعدك صح، إيه التفاصيل اللي تفرق دلوقتي، وعايز نبدأ بحل سريع ولا نقاش أعمق؟",
+      followUps: ["اشرحلي ببساطة", "هاتلي خطوات عملية", "عندي سؤال متابعة"]
+    };
+  };
+
+  renderMessage(
+    "assistant",
+    "أهلاً بيك في Refixer! أنا هنا كمساعد متعاون ياخد ويدي معاك في أي سؤال أو حالة. تحب نبدأ بإيه؟"
+  );
+  renderFollowUps(["عندي ألم وعايز أفهم", "عايز نصيحة سريعة", "نتكلم في موضوع عام"]);
+
+  let busy = false;
+  aiSend.addEventListener("click", async () => {
+    if (busy) return;
+    const msg = (aiInput.value || "").trim();
+    if (!msg) return;
+
+    busy = true;
     aiInput.value = "";
+    renderMessage("user", msg);
+    chatHistory.push({ role: "user", content: msg });
+
+    const pending = renderMessage("assistant", "بفكّر معاك وبجهز رد مناسب...", "refixerPending");
+
+    try {
+      if (WORKER_URL.includes("YOUR-WORKER-NAME")) {
+        throw new Error("WORKER_NOT_CONFIGURED");
+      }
+
+      const res = await fetch(WORKER_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          system: COLLABORATIVE_SYSTEM,
+          messages: chatHistory.slice(-14)
+        })
+      });
+      if (!res.ok) throw new Error("HTTP_" + res.status);
+
+      const data = await res.json();
+      const reply = (data.reply || "").trim();
+      if (!reply) throw new Error("EMPTY_REPLY");
+
+      pending.remove();
+      renderMessage("assistant", reply);
+      chatHistory.push({ role: "assistant", content: reply });
+      renderFollowUps(
+        Array.isArray(data.followUps) && data.followUps.length
+          ? data.followUps
+          : ["كمّل واديني مثال", "لخّصها في نقطتين", "عندي سؤال تاني"]
+      );
+    } catch (err) {
+      const local = smartLocalCollaborator(msg);
+      const note =
+        err && err.message === "WORKER_NOT_CONFIGURED"
+          ? "\n(ملاحظة: ده وضع تعاوني محلي مؤقت لحد ما تربط WORKER_URL بـ Cloudflare Worker حقيقي.)"
+          : "\n(ملاحظة: الاتصال بالـ Worker مقطوع حالياً، فده رد احتياطي مؤقت.)";
+
+      pending.remove();
+      renderMessage("assistant", local.reply + note);
+      chatHistory.push({ role: "assistant", content: local.reply });
+      renderFollowUps(local.followUps);
+    } finally {
+      busy = false;
+    }
   });
 }
-</script>
 
 
   
