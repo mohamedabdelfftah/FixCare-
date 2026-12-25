@@ -425,16 +425,11 @@ if (chatBox && aiInput && aiSend) {
           : ["كمّل واديني مثال", "لخّصها في نقطتين", "عندي سؤال تاني"]
       );
     } catch (err) {
-      const local = smartLocalCollaborator(msg);
-      const note =
-        err && err.message === "WORKER_NOT_CONFIGURED"
-          ? "\n(ملاحظة: ده وضع تعاوني محلي مؤقت لحد ما تربط WORKER_URL بـ Cloudflare Worker حقيقي.)"
-          : "\n(ملاحظة: الاتصال بالـ Worker مقطوع حالياً، فده رد احتياطي مؤقت.)";
-
       pending.remove();
-      renderMessage("assistant", local.reply + note);
-      chatHistory.push({ role: "assistant", content: local.reply });
-      renderFollowUps(local.followUps);
+const detail = (err && err.message) ? err.message : String(err);
+renderMessage("assistant", "Worker Error: " + detail);
+      
+
     } finally {
       busy = false;
     }
